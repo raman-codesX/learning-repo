@@ -48,13 +48,14 @@ def get_response(user_message, thread_id="thread-1"):
         }
     }
 
-    result = workflow.invoke(
+    for message_chunk, metadata in workflow.stream(
         {
             "message": [
                 HumanMessage(content=user_message)
             ]
         },
-        config=config
-    )
-
-    return result["message"][-1].content
+        config=config,
+        stream_mode="messages"
+    ):
+        if message_chunk.content:
+            yield message_chunk.content
