@@ -22,7 +22,7 @@ if "messages" not in st.session_state:
 # Display previous messages
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
-        st.write(message["content"])
+        st.markdown(message["content"])
 
 # User input
 user_input = st.chat_input("Type your message...")
@@ -40,18 +40,25 @@ if user_input:
 
     # Get AI response
     with st.chat_message("assistant"):
-        with st.spinner("Thinking..."):
-            response = get_response(
-                user_input,
-                st.session_state.thread_id
-            )
+        st.spinner("Answer Generating...")
 
-            st.write(response)
+        full_response = ""
+
+        response_placeholder = st.empty()
+
+        for chunk in get_response(
+            user_input,
+            st.session_state.thread_id
+        ):
+            full_response += chunk
+
+            response_placeholder.markdown(full_response + "▌")
+        response_placeholder.markdown(full_response)
 
     # Save AI message for frontend display
     st.session_state.messages.append({
         "role": "assistant",
-        "content": response
+        "content": full_response
     })
 
 # Clear chat
